@@ -1,21 +1,25 @@
-import Form from './components/Form';
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import Bill from './components/Bill';
 import { ProtectedRoute } from './components/ProtectedRoute';
+
+const Form = lazy(() => import('./components/Form'));
+const Bill = lazy(() => import('./components/Bill'));
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Form />} />
-      <Route
-        path="/bill"
-        element={
-          <ProtectedRoute>
-            <Bill />
-          </ProtectedRoute>
-        }
-      />
-    </Routes>
+    <Suspense fallback={<div>Cargando...</div>}>
+      <Routes>
+        <Route path="/" element={<Form />} />
+        <Route
+          path="/bill"
+          element={
+            <ProtectedRoute>
+              <Bill />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </Suspense>
   );
 }
 

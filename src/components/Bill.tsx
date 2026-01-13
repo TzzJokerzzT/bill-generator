@@ -1,7 +1,5 @@
 import { useRef } from 'react';
 import { useBillFormStore } from '../store/BillFormStore';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import { useNavigate } from 'react-router';
 
 export default function Bill() {
@@ -42,6 +40,12 @@ export default function Bill() {
     if (!billRef.current) return;
 
     try {
+      // Importar las librerías dinámicamente solo cuando se necesitan
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+      ]);
+
       // Ocultar el botón temporalmente
       const button = document.querySelector('.download-button') as HTMLElement;
       if (button) button.style.display = 'none';

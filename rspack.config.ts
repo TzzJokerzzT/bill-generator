@@ -11,6 +11,11 @@ export default defineConfig({
   entry: {
     main: './src/main.tsx',
   },
+  output: {
+    filename: '[name].[contenthash].js',
+    chunkFilename: '[name].[contenthash].js',
+    clean: true,
+  },
   resolve: {
     extensions: ['...', '.ts', '.tsx', '.jsx'],
   },
@@ -56,6 +61,29 @@ export default defineConfig({
     isDev ? new ReactRefreshRspackPlugin() : null,
   ],
   optimization: {
+    splitChunks: {
+      chunks: 'all',
+      cacheGroups: {
+        vendor: {
+          test: /[\\/]node_modules[\\/]/,
+          name: 'vendors',
+          priority: 10,
+          reuseExistingChunk: true,
+        },
+        pdf: {
+          test: /[\\/]node_modules[\\/](jspdf|html2canvas)[\\/]/,
+          name: 'pdf-libs',
+          priority: 20,
+          reuseExistingChunk: true,
+        },
+        react: {
+          test: /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom)[\\/]/,
+          name: 'react-vendor',
+          priority: 15,
+          reuseExistingChunk: true,
+        },
+      },
+    },
     minimizer: [
       new rspack.SwcJsMinimizerRspackPlugin(),
       new rspack.LightningCssMinimizerRspackPlugin({
@@ -65,5 +93,10 @@ export default defineConfig({
   },
   experiments: {
     css: true,
+  },
+  performance: {
+    hints: 'warning',
+    maxAssetSize: 512000,
+    maxEntrypointSize: 512000,
   },
 });
